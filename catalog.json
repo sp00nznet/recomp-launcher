@@ -10,6 +10,11 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/battletech-recomp",
+  "title": "BATTLETECH",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/blakestone",
   "title": "Blake Stone",
   "platform": "PC"
@@ -50,6 +55,16 @@
   "platform": "N64"
  },
  {
+  "repo": "sp00nznet/despotism3k-recomp",
+  "title": "Despotism 3k",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/dustbowl-recomp",
+  "title": "Dustbowl",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/earthsiege2-recomp",
   "title": "Earth Siege 2",
   "platform": "PC"
@@ -70,8 +85,18 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/fallouttactics-recomp",
+  "title": "Fallout Tactics",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/gk1-recomp",
   "title": "Gabriel Knight: Sins of the Fathers",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/gta2-recomp",
+  "title": "Grand Theft Auto 2",
   "platform": "PC"
  },
  {
@@ -105,8 +130,18 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/mechwarrior2-recomp",
+  "title": "MechWarrior 2",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/napster-recomp",
   "title": "Napster",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/peggle-recomp",
+  "title": "Peggle Deluxe",
   "platform": "PC"
  },
  {
@@ -135,8 +170,23 @@
   "platform": "Xbox 360"
  },
  {
+  "repo": "sp00nznet/rogue-recomp",
+  "title": "Rogue",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/sambar-recomp",
   "title": "Sambar Server",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/shadowrun-dragonfall-recomp",
+  "title": "Shadowrun: Dragonfall",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/shadowrun-hongkong-recomp",
+  "title": "Shadowrun: Hong Kong",
   "platform": "PC"
  },
  {
@@ -160,6 +210,11 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/sq1-recomp",
+  "title": "Space Quest I: The Sarien Encounter",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/swgb-recomp",
   "title": "Star Wars: Galactic Battlegrounds",
   "platform": "PC"
@@ -170,9 +225,24 @@
   "platform": "SNES"
  },
  {
+  "repo": "sp00nznet/v7x86-recomp",
+  "title": "Seventh Edition Unix (V7/x86)",
+  "platform": "OS"
+ },
+ {
   "repo": "sp00nznet/templeos",
   "title": "TempleOS",
   "platform": "OS"
+ },
+ {
+  "repo": "sp00nznet/stunts-recomp",
+  "title": "Stunts",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/syndicate-recomp",
+  "title": "Syndicate Plus",
+  "platform": "PC"
  },
  {
   "repo": "sp00nznet/hotd-recomp",
@@ -305,6 +375,11 @@
   "platform": "OS"
  },
  {
+  "repo": "sp00nznet/win311-recomp",
+  "title": "Windows 3.11",
+  "platform": "OS"
+ },
+ {
   "repo": "sp00nznet/win95",
   "title": "Windows 95",
   "platform": "OS"
@@ -325,8 +400,23 @@
   "platform": "OS"
  },
  {
+  "repo": "sp00nznet/wasteland2-recomp",
+  "title": "Wasteland 2",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/wingcommander-recomp",
   "title": "Wing Commander (DOS)",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/xcom-recomp",
+  "title": "X-COM: UFO Defense",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/zork-recomp",
+  "title": "Zork I",
   "platform": "PC"
  }
 ]
