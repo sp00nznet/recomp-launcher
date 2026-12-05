@@ -4,6 +4,15 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-05
+
+### Added
+- 18 more in the catalog, 84 in all. Under PC: Rogue, Zork I, Space Quest I,
+  Stunts, Syndicate Plus, X-COM: UFO Defense, MechWarrior 2, Grand Theft Auto 2,
+  Peggle Deluxe, Fallout Tactics, Dustbowl, Despotism 3k, Shadowrun: Dragonfall,
+  Shadowrun: Hong Kong, Wasteland 2 and BATTLETECH. Under OS: Seventh Edition
+  Unix (V7/x86) and Windows 3.11 (released before, missing from the list).
+
 ## [0.7.0] - 2026-11-22
 
 ### Added
