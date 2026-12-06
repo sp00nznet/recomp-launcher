@@ -90,6 +90,11 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/fury3",
+  "title": "Fury3",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/gk1-recomp",
   "title": "Gabriel Knight: Sins of the Fathers",
   "platform": "PC"
@@ -102,6 +107,11 @@
  {
   "repo": "sp00nznet/gunman",
   "title": "Gunman Chronicles",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/hellbender",
+  "title": "Hellbender",
   "platform": "PC"
  },
  {
@@ -137,6 +147,11 @@
  {
   "repo": "sp00nznet/napster-recomp",
   "title": "Napster",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/nocturne",
+  "title": "Nocturne",
   "platform": "PC"
  },
  {

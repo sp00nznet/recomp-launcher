@@ -4,6 +4,11 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-06
+
+### Added
+- Fury3, Hellbender and Nocturne in the catalog, 88 in all.
+
 ## [0.8.1] - 2026-12-05
 
 ### Added
