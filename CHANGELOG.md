@@ -4,6 +4,11 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-05
+
+### Added
+- Soldier of Fortune in the catalog, 85 in all.
+
 ## [0.8.0] - 2026-12-05
 
 ### Added

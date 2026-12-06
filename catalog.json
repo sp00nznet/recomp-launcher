@@ -205,6 +205,11 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/sof-recomp",
+  "title": "Soldier of Fortune",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/spacebucks-recomp",
   "title": "Space Bucks",
   "platform": "PC"
