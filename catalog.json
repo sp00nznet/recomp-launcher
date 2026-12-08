@@ -145,6 +145,11 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/mechwarrior3-recomp",
+  "title": "MechWarrior 3",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/napster-recomp",
   "title": "Napster",
   "platform": "PC"

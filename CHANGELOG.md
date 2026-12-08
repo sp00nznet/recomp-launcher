@@ -4,6 +4,11 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-07
+
+### Added
+- MechWarrior 3 in the catalog, 89 in all.
+
 ## [0.8.2] - 2026-12-06
 
 ### Added
