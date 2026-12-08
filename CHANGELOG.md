@@ -4,6 +4,11 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-08
+
+### Added
+- Recoil in the catalog, 90 in all.
+
 ## [0.8.3] - 2026-12-07
 
 ### Added
