@@ -4,6 +4,11 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-25
+
+### Added
+- Two more in the catalog, 100 in all: Road Rash and Star Wars Episode I: Racer (the PC games).
+
 ## [0.8.5] - 2026-12-25
 
 ### Added

@@ -225,6 +225,11 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/roadrash-recomp",
+  "title": "Road Rash",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/saintsrow",
   "title": "Saints Row",
   "platform": "Xbox 360"
@@ -287,6 +292,11 @@
  {
   "repo": "sp00nznet/swgb-recomp",
   "title": "Star Wars: Galactic Battlegrounds",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/swracer-recomp",
+  "title": "Star Wars Episode I: Racer",
   "platform": "PC"
  },
  {
