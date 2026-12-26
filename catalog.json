@@ -325,8 +325,18 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/oregon-recomp",
+  "title": "The Oregon Trail Deluxe",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/hotd-recomp",
   "title": "The House of the Dead",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/hurl-recomp",
+  "title": "H.U.R.L.",
   "platform": "PC"
  },
  {
