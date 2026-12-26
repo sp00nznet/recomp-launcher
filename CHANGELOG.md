@@ -4,6 +4,11 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-26
+
+### Added
+- Two more in the catalog, 102 in all: The Oregon Trail Deluxe and H.U.R.L.
+
 ## [0.8.6] - 2026-12-25
 
 ### Added
