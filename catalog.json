@@ -35,6 +35,11 @@
   "platform": "Arcade"
  },
  {
+  "repo": "sp00nznet/capplus-recomp",
+  "title": "Capitalism Plus",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/civ3",
   "title": "Civilization III: Conquests",
   "platform": "PC"
@@ -57,6 +62,11 @@
  {
   "repo": "sp00nznet/despotism3k-recomp",
   "title": "Despotism 3k",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/destderby-recomp",
+  "title": "Destruction Derby",
   "platform": "PC"
  },
  {
@@ -85,8 +95,18 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/expinball-recomp",
+  "title": "Extreme Pinball",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/fallouttactics-recomp",
   "title": "Fallout Tactics",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/fulltilt-recomp",
+  "title": "Full Tilt! Pinball",
   "platform": "PC"
  },
  {
@@ -150,8 +170,18 @@
   "platform": "PC"
  },
  {
+  "repo": "sp00nznet/mm2-recomp",
+  "title": "Micro Machines 2",
+  "platform": "PC"
+ },
+ {
   "repo": "sp00nznet/napster-recomp",
   "title": "Napster",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/nfs-recomp",
+  "title": "The Need for Speed",
   "platform": "PC"
  },
  {
@@ -177,6 +207,11 @@
  {
   "repo": "sp00nznet/recoil-recomp",
   "title": "Recoil",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/redbaron-recomp",
+  "title": "Red Baron",
   "platform": "PC"
  },
  {
@@ -227,6 +262,11 @@
  {
   "repo": "sp00nznet/simthemepark-recomp",
   "title": "Sim Theme Park",
+  "platform": "PC"
+ },
+ {
+  "repo": "sp00nznet/simtunes-recomp",
+  "title": "SimTunes",
   "platform": "PC"
  },
  {
