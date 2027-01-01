@@ -5,7 +5,7 @@ Versions follow [SemVer](https://semver.org/).
 ## [Unreleased]
 
 ### Fixed
-- **Update to this version** and **Rebuild** build again (#PRN). The setup found the old build's
+- **Update to this version** and **Rebuild** build again (#30). The setup found the old build's
   output at every step, skipped them all and left the old program. It now gets its own force flag
   (`-Force`, `--force`; a script without one is started as before), also when a build that never
   finished belonged to another version. With choices, building the same version again still only
