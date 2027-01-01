@@ -58,6 +58,13 @@ In the game's repo:
 2. The setup prints each step as `[n/N] What it's doing` (for the bar), ends
    a failure with `Setup stopped: <why>`, exits non-zero on failure, and
    doesn't wait for Enter at the end when `RECOMP_LAUNCHER` is set.
+   If it skips finished steps, it takes a flag that redoes them, declared as
+   `[switch]$Force` (PowerShell) or `--force` (sh, Python): an update or a
+   rebuild passes it. The player's own files in the build folder
+   (whatever was written or copied there outside the setup's runs) are put back
+   afterwards, or by the next build if this one is cut short. What can't be told
+   apart from the setup's own, and differs from it, is left in `kept`, beside
+   the build folder.
 
 3. `.github/workflows/installer.yml`:
 
