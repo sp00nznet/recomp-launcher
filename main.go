@@ -19,6 +19,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -137,6 +138,7 @@ type App struct {
 	shots    string // --shots: render each screen to a PNG there and quit
 	shotN    int
 	quitting bool
+	closing  bool // the window was closed during a build, which is being stopped
 
 	games   []entry // the all-games launcher's list; nil in a game's own installer
 	isBuilt []bool
@@ -156,7 +158,7 @@ type job struct {
 	argv  []string  // the setup command, filled in
 	redo  bool      // finished steps have to be done again
 	past  []run     // the setup's earlier runs here
-	left  time.Time // when the last one wrote its launchers
+	hand  time.Time // when a run by hand, with no log, wrote its launchers
 	start time.Time
 }
 
@@ -254,6 +256,9 @@ func (a *App) load(m manifest) {
 	if len(a.launchers) > 0 {
 		a.scr = scDone
 	}
+	if k := (keeping{a.st.Root, a.repoDir()}).unfinished(); len(k) > 0 {
+		a.msg = "An update was stopped halfway. Build again to get your saves back; until then they are in " + k[0]
+	}
 }
 
 func (a *App) repoDir() string { return filepath.Join(a.st.Root, a.m.name()) }
@@ -304,8 +309,8 @@ func (a *App) build() {
 	j.past = pastRuns(logs, a.m.name())
 	j.redo = a.redo(j.past)
 	for _, p := range a.launchers {
-		if st, err := os.Stat(p); err == nil && st.ModTime().After(j.left) {
-			j.left = st.ModTime()
+		if st, err := os.Stat(p); err == nil && !(times{past: j.past}).inRun(st.ModTime()) && st.ModTime().After(j.hand) {
+			j.hand = st.ModTime().Add(time.Minute)
 		}
 	}
 	a.mu.Lock()
@@ -347,6 +352,15 @@ func (a *App) runBuild(j job, logf *os.File) (code int) {
 		a.setReason("This installer has no setup command for " + runtime.GOOS + ".")
 		return -1
 	}
+	defer heartbeat(logf)()
+	k := keeping{j.root, j.dir}
+	w := times{past: append(append([]run(nil), j.past...), run{from: j.start, to: time.Now()}), hand: j.hand}
+	for _, keep := range k.unfinished() {
+		a.out("Putting back what a build that was stopped had set aside\n", logf)
+		if !a.putBack(k, keep, func(st fs.FileInfo) bool { return w.owner(st.ModTime(), arrived(st)) == players }, logf) {
+			return -1
+		}
+	}
 	for _, s := range j.srcs {
 		a.out(fmt.Sprintf("Downloading %s (%s)\n", s.Repo, s.Ref), logf)
 		if err := fetch(j.ctx, s.Repo, s.Ref, filepath.Join(j.root, s.Dir)); err != nil {
@@ -363,19 +377,17 @@ func (a *App) runBuild(j job, logf *os.File) (code int) {
 			a.setReason("An update copies the game again, and " + j.game + " is the copy it replaces. Go back and choose the folder or disc it came from.")
 			return -1
 		}
-		past := append(j.past, run{from: j.start, to: time.Now()}) // what was just downloaded isn't the player's
-		files := playersFiles(j.dir, past, j.left)
-		keep := filepath.Join(j.root, "kept", filepath.Base(j.dir)+"-"+time.Now().Format(logTime))
-		if err := setAside(j.dir, keep, files); err != nil {
+		w.past[len(w.past)-1].to = time.Now() // what was just downloaded isn't the player's
+		mine, maybe := playersFiles(j.dir, w, k.known())
+		keep, err := k.setAside(mine, maybe)
+		if err != nil {
 			a.out(err.Error()+"\n", logf)
 			a.setReason("Could not set your saves and settings aside before the update: " + err.Error())
 			return -1
 		}
-		a.out(fmt.Sprintf("Redoing every step; %d files written since the last build are kept\n", len(files)), logf)
+		a.out(fmt.Sprintf("\n"+redoing+"; %d files written since the last build are kept\n", len(mine)), logf)
 		defer func() {
-			if err := putBack(j.dir, keep, files); err != nil {
-				a.out("Could not put your files back: "+err.Error()+"\n", logf)
-				a.setReason("Your saves and settings could not be put back: " + err.Error())
+			if !a.putBack(k, keep, nil, logf) {
 				code = -1
 			}
 		}()
@@ -408,6 +420,40 @@ func (a *App) runBuild(j job, logf *os.File) (code int) {
 	}
 	a.out(c.Flush(), logf)
 	return p.Wait()
+}
+
+func (a *App) putBack(k keeping, keep string, played func(fs.FileInfo) bool, logf *os.File) bool {
+	aside, err := k.putBack(keep, played)
+	if err != nil {
+		a.out("Could not put your files back: "+err.Error()+"\n", logf)
+		a.setReason("Your saves and settings could not be put back: " + err.Error())
+		return false
+	}
+	if aside != "" {
+		a.out("Files that may be yours, older than or unlike the ones there now, are in "+aside+"\n", logf)
+		a.ui(func() { a.msg = "Some older files were not put back. They are in " + aside })
+	}
+	return true
+}
+
+// heartbeat keeps the log's date at now while a step is silent: when the
+// installer is killed, that is how the next one knows until when it ran.
+func heartbeat(logf *os.File) (stop func()) {
+	done := make(chan struct{})
+	if logf != nil {
+		go func() {
+			for t := time.NewTicker(10 * time.Second); ; {
+				select {
+				case <-done:
+					t.Stop()
+					return
+				case now := <-t.C:
+					os.Chtimes(logf.Name(), now, now)
+				}
+			}
+		}()
+	}
+	return func() { close(done) }
 }
 
 // out adds output to the log: \n ends a line (a "[n/N] step" one moves the
@@ -662,15 +708,20 @@ func (a *App) Update() error {
 	a.frame++
 	if ebiten.IsWindowBeingClosed() || a.quitting {
 		a.mu.Lock()
-		p := a.proc
+		running := a.running
 		a.mu.Unlock()
-		if p != nil {
-			p.Kill()
+		if !running || a.closing { // a second click doesn't wait
+			return ebiten.Termination
 		}
-		return ebiten.Termination
+		a.cancel()
+		a.closing, a.msg = true, "Stopping the setup and putting your files back..."
 	}
 	a.mu.Lock()
 	later := a.later
+	if a.closing && !a.running {
+		a.mu.Unlock()
+		return ebiten.Termination
+	}
 	a.later = nil
 	a.mu.Unlock()
 	for _, fn := range later {
