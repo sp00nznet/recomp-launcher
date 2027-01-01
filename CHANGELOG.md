@@ -4,6 +4,14 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Update to this version** and **Rebuild** build again (#PRN). The setup found the old build's
+  output at every step, skipped them all and left the old program. It now gets its own force flag
+  (`-Force`, `--force`; a script without one is started as before), also when a build that never
+  finished belonged to another version. With choices, building the same version again still only
+  adds to it. Forcing copies the game's files again, so the files written in the build folder since
+  the last build (saves, settings) are set aside first and put back after.
+
 ## [0.8.7] - 2026-12-26
 
 ### Added

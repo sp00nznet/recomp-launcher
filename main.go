@@ -126,6 +126,7 @@ type App struct {
 	stop      context.CancelFunc // stops the build's downloads
 	running   bool               // a build's goroutine hasn't finished, cancelled or not
 	cancelled bool
+	redoing   bool // the build redoes finished steps (update.go)
 	reason    string
 	logPath   string
 	newTag    string // a newer release than version, and its page
@@ -147,11 +148,16 @@ type App struct {
 // job is what a build needs, taken when it starts: the player may pick
 // another folder or game while a cancelled one is still winding down.
 type job struct {
-	ctx  context.Context
-	root string // the sources go in here
-	dir  string // the game's repo, where the setup runs
-	srcs []source
-	argv []string // the setup command, filled in
+	ctx   context.Context
+	root  string // the sources go in here
+	dir   string // the game's repo, where the setup runs
+	game  string // the player's copy
+	srcs  []source
+	argv  []string  // the setup command, filled in
+	redo  bool      // finished steps have to be done again
+	past  []run     // the setup's earlier runs here
+	left  time.Time // when the last one wrote its launchers
+	start time.Time
 }
 
 func main() {
@@ -240,7 +246,7 @@ func (a *App) load(m manifest) {
 	case m.isGame(a.st.Game):
 		a.found = "The folder you chose before"
 	case m.isGame(filepath.Join(a.repoDir(), "game")):
-		a.st.Game, a.found = filepath.Join(a.repoDir(), "game"), "Already in the build folder"
+		a.st.Game, a.found = linked(filepath.Join(a.repoDir(), "game")), "Already in the build folder"
 	default:
 		a.st.Game, a.found = m.findGame()
 	}
@@ -286,20 +292,33 @@ func (a *App) build() {
 		a.msg = "The last build is still stopping. Try again in a moment."
 		return
 	}
+	if ownCopy(a.repoDir(), a.st.Game) { // a link there leads to the player's own folder
+		a.st.Game = linked(a.st.Game)
+	}
 	a.save()
 	ctx, stop := context.WithCancel(context.Background())
-	j := job{ctx: ctx, root: a.st.Root, dir: a.repoDir(), argv: a.setupCommand(),
+	j := job{ctx: ctx, root: a.st.Root, dir: a.repoDir(), game: a.st.Game, argv: a.setupCommand(),
 		srcs: append([]source{{a.m.Repo, commit, a.m.name()}}, a.m.Sources...)}
+	a.findLaunchers()
+	logs := filepath.Join(a.st.Root, "logs")
+	j.past = pastRuns(logs, a.m.name())
+	j.redo = a.redo(j.past)
+	for _, p := range a.launchers {
+		if st, err := os.Stat(p); err == nil && st.ModTime().After(j.left) {
+			j.left = st.ModTime()
+		}
+	}
 	a.mu.Lock()
+	a.redoing = j.redo
 	a.scr, a.msg, a.details = scWork, "", false
 	a.lines, a.step, a.steps, a.stepText, a.reason = []string{""}, 0, 0, "Getting the recomp's source", ""
 	a.start = time.Now()
+	j.start = a.start
 	a.running, a.cancelled, a.stop = true, false, stop
 	a.mu.Unlock()
 
-	logs := filepath.Join(a.st.Root, "logs")
 	os.MkdirAll(logs, 0o755)
-	a.logPath = filepath.Join(logs, a.m.name()+"-"+a.start.Format("20060102-150405")+".log")
+	a.logPath = filepath.Join(logs, a.m.name()+"-"+a.start.Format(logTime)+".log")
 	logf, err := os.Create(a.logPath)
 	if err != nil {
 		a.logPath = "" // no "Open the log" for one that isn't there
@@ -323,7 +342,7 @@ func (a *App) setupCommand() []string {
 	return argv
 }
 
-func (a *App) runBuild(j job, logf *os.File) int {
+func (a *App) runBuild(j job, logf *os.File) (code int) {
 	if len(j.argv) == 0 { // said before the downloads, not after them
 		a.setReason("This installer has no setup command for " + runtime.GOOS + ".")
 		return -1
@@ -338,6 +357,29 @@ func (a *App) runBuild(j job, logf *os.File) int {
 			a.setReason("Could not download " + s.Repo + ". Check the internet connection and try again.")
 			return -1
 		}
+	}
+	if f := forceFlag(j.dir, j.argv); j.redo && f != "" {
+		if ownCopy(j.dir, j.game) {
+			a.setReason("An update copies the game again, and " + j.game + " is the copy it replaces. Go back and choose the folder or disc it came from.")
+			return -1
+		}
+		past := append(j.past, run{from: j.start, to: time.Now()}) // what was just downloaded isn't the player's
+		files := playersFiles(j.dir, past, j.left)
+		keep := filepath.Join(j.root, "kept", filepath.Base(j.dir)+"-"+time.Now().Format(logTime))
+		if err := setAside(j.dir, keep, files); err != nil {
+			a.out(err.Error()+"\n", logf)
+			a.setReason("Could not set your saves and settings aside before the update: " + err.Error())
+			return -1
+		}
+		a.out(fmt.Sprintf("Redoing every step; %d files written since the last build are kept\n", len(files)), logf)
+		defer func() {
+			if err := putBack(j.dir, keep, files); err != nil {
+				a.out("Could not put your files back: "+err.Error()+"\n", logf)
+				a.setReason("Your saves and settings could not be put back: " + err.Error())
+				code = -1
+			}
+		}()
+		j.argv = append(j.argv, f)
 	}
 	a.out("\n> "+strings.Join(j.argv, " ")+"\n", logf)
 	p, err := term.Start(j.dir, j.argv[0], j.argv[1:]...)
@@ -461,6 +503,9 @@ func (a *App) cancel() {
 	p, stop := a.proc, a.stop
 	a.cancelled = true
 	a.scr, a.msg = scStart, "Stopped. Build again to carry on: finished steps are kept."
+	if a.redoing {
+		a.msg = "Stopped. The update starts over when you build again."
+	}
 	a.mu.Unlock()
 	if stop != nil {
 		stop() // a download under way
