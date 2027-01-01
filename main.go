@@ -257,7 +257,7 @@ func (a *App) load(m manifest) {
 		a.scr = scDone
 	}
 	if k := (keeping{a.st.Root, a.repoDir()}).unfinished(); len(k) > 0 {
-		a.msg = "An update was stopped halfway. Build again to get your saves back; until then they are in " + k[0]
+		a.msg = "An update was stopped halfway. Build again to get your saves back (they are in the kept folder)."
 	}
 }
 
@@ -431,7 +431,7 @@ func (a *App) putBack(k keeping, keep string, played func(fs.FileInfo) bool, log
 	}
 	if aside != "" {
 		a.out("Files that may be yours, older than or unlike the ones there now, are in "+aside+"\n", logf)
-		a.ui(func() { a.msg = "Some older files were not put back. They are in " + aside })
+		a.ui(func() { a.msg = "Some older files were not put back: they are in the kept folder, beside the build." })
 	}
 	return true
 }
