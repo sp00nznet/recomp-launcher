@@ -4,6 +4,8 @@ Versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.8] - 2027-01-01
+
 ### Fixed
 - **Update to this version** and **Rebuild** build again (#30). The setup found the old build's
   output at every step, skipped them all and left the old program. It now gets its own force flag
