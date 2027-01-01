@@ -10,6 +10,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/sp00nznet/recomp-launcher/term"
 )
 
 // Updating a finished build. A setup script skips the steps whose output is
@@ -162,6 +164,13 @@ func (w times) owner(written, arrived time.Time) owner {
 // playersFiles are the player's files under dir (saves, settings, scores), and
 // those that may be: known are the ones put back before, whatever their dates.
 func playersFiles(dir string, w times, known map[string]bool) (mine, maybe []string) {
+	source := map[string]bool{} // git's own, in a checkout: the setup may have updated them
+	if isDir(filepath.Join(dir, ".git")) {
+		b, _ := term.Command("git", "-C", dir, "ls-files", "-z").Output()
+		for _, f := range strings.Split(string(b), "\x00") {
+			source[f] = true
+		}
+	}
 	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
@@ -177,7 +186,7 @@ func playersFiles(dir string, w times, known map[string]bool) (mine, maybe []str
 			return nil
 		}
 		f, err := filepath.Rel(dir, p)
-		if err != nil {
+		if err != nil || source[filepath.ToSlash(f)] {
 			return nil
 		}
 		o := w.owner(info.ModTime(), arrived(info))

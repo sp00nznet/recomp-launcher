@@ -2,6 +2,7 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -254,6 +255,24 @@ func TestStoppedUpdateKeepsTheFiles(t *testing.T) {
 	past := pastRuns(filepath.Join(a.st.Root, "logs"), "game-recomp")
 	if a.launchers = nil; !a.redo(past) {
 		t.Error("the next build would skip what the stopped one left half done")
+	}
+}
+
+// In a git checkout the source is git's: the setup may pull, and the old
+// files must not come back over the new.
+func TestACheckoutsSourceIsNotThePlayers(t *testing.T) {
+	dir := t.TempDir()
+	put(t, filepath.Join(dir, "tools", "setup.ps1"), "", time.Now())
+	for _, args := range []string{"init -q", "add ."} {
+		if out, err := exec.Command("git", append([]string{"-C", dir}, strings.Fields(args)...)...).CombinedOutput(); err != nil {
+			t.Skipf("%v: %s", err, out)
+		}
+	}
+	put(t, filepath.Join(dir, "save.dat"), "", time.Now())
+	run1 := run{from: time.Now().Add(-2 * time.Hour), to: time.Now().Add(-time.Hour)}
+	mine, maybe := playersFiles(dir, times{past: []run{run1}}, nil)
+	if len(mine) != 1 || mine[0] != "save.dat" || len(maybe) != 0 {
+		t.Error(mine, maybe)
 	}
 }
 
